@@ -11,21 +11,27 @@ pub fn capitalise(word: &str) -> IString {
     }
 }
 
-/// URL path segment for a beer or brewery name: trimmed and lowercase, with
-/// spaces, control characters and anything unsafe in a URL path or a
-/// portable file name (`/ \ ? # % | : " < > *`) as `_`.
+/// URL path segment for a beer or brewery name: lowercase, with spaces,
+/// control characters and anything unsafe in a URL path or a portable file
+/// name (`/ \ ? # % | : " < > *`) as `_`. Runs of `_` collapse to one and
+/// none lead or trail, so `Member IPA?` is `member_ipa`.
 pub fn slug(text: &str) -> String {
-    text.trim()
-        .to_lowercase()
-        .chars()
-        .map(|c| match c {
+    let mut slug = String::with_capacity(text.len());
+    for c in text.to_lowercase().chars() {
+        let c = match c {
             // Spaces, URL syntax, and characters GitHub artifacts (and Windows
             // file systems) reject in file names: `" : < > | * ?`.
             ' ' | '/' | '\\' | '?' | '#' | '%' | '|' | ':' | '"' | '<' | '>' | '*' => '_',
             c if c.is_control() => '_',
             c => c,
-        })
-        .collect()
+        };
+        if c != '_' || !(slug.is_empty() || slug.ends_with('_')) {
+            slug.push(c);
+        }
+    }
+    let trimmed = slug.trim_end_matches('_').len();
+    slug.truncate(trimmed);
+    slug
 }
 
 /// "a" or "an" for the word that follows, by its first letter
@@ -59,11 +65,16 @@ mod tests {
     #[test]
     fn slugs_are_safe_path_segments() {
         assert_eq!(slug("White Hag"), "white_hag");
-        assert_eq!(slug("Member IPA?"), "member_ipa_");
-        assert_eq!(slug("#3 Something Good 3"), "_3_something_good_3");
+        assert_eq!(slug("Member IPA?"), "member_ipa");
+        assert_eq!(slug("#3 Something Good 3"), "3_something_good_3");
         assert_eq!(slug("Fractal Lab Nelson/Citra"), "fractal_lab_nelson_citra");
         assert_eq!(slug("Tæppefald"), "tæppefald");
-        assert_eq!(slug("Brewers At Play | No. 7"), "brewers_at_play___no._7");
+        assert_eq!(slug("Brewers At Play | No. 7"), "brewers_at_play_no._7");
+        assert_eq!(
+            slug("Patrons Project 4.07 // Drew"),
+            "patrons_project_4.07_drew"
+        );
+        assert_eq!(slug("  Double  Space  "), "double_space");
         assert_eq!(
             slug("The Dropper\nNeomexicanus\n"),
             "the_dropper_neomexicanus"
