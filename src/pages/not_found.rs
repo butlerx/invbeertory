@@ -23,7 +23,7 @@ pub fn page_not_found() -> Html {
                 </h1>
                 <Deck>
                     <Card>
-                        <p>{ "You just hit a route that doesn&#39;t exist... the sadness." }</p>
+                        <p>{ "You just hit a route that doesn't exist... the sadness." }</p>
                         <p>
                             { "Please head back " }
                             <Link<Route> to={Route::Home} classes={classes!("path")}>
