@@ -27,6 +27,10 @@ use yew::LocalServerRenderer;
 
 type Result<T> = std::result::Result<T, Box<dyn Error>>;
 
+/// Not allowed in file names on Windows, and so rejected by GitHub's
+/// artifact upload; `slug` replaces them.
+const UNPORTABLE: [char; 9] = ['/', '\\', '"', ':', '<', '>', '|', '*', '?'];
+
 const APP_ROOT: &str = r#"<div id="app"></div>"#;
 
 fn main() -> Result<()> {
@@ -143,7 +147,11 @@ fn output_file(path: &str) -> Result<PathBuf> {
     let mut file = PathBuf::new();
     for segment in path.trim_matches('/').split('/') {
         let segment = percent_decode(segment)?;
-        if segment.is_empty() || segment == "." || segment == ".." || segment.contains(['/', '\\'])
+        if segment.is_empty()
+            || segment == "."
+            || segment == ".."
+            || segment.contains(UNPORTABLE)
+            || segment.contains(char::is_control)
         {
             return Err(format!("cannot write page for unsafe path {path:?}").into());
         }
@@ -228,6 +236,7 @@ mod tests {
         );
         assert!(output_file("/a/%2E%2E/b").is_err());
         assert!(output_file("/a/b%2Fc/d").is_err());
+        assert!(output_file("/a/2020/b%7Cc").is_err());
     }
 
     #[test]

@@ -11,13 +11,18 @@ pub fn capitalise(word: &str) -> IString {
     }
 }
 
-/// URL path segment for a beer or brewery name: lowercase, with spaces and
-/// characters that are unsafe in a static file path (`/ \\ ? # %`) as `_`.
+/// URL path segment for a beer or brewery name: trimmed and lowercase, with
+/// spaces, control characters and anything unsafe in a URL path or a
+/// portable file name (`/ \ ? # % | : " < > *`) as `_`.
 pub fn slug(text: &str) -> String {
-    text.to_lowercase()
+    text.trim()
+        .to_lowercase()
         .chars()
         .map(|c| match c {
-            ' ' | '/' | '\\' | '?' | '#' | '%' => '_',
+            // Spaces, URL syntax, and characters GitHub artifacts (and Windows
+            // file systems) reject in file names: `" : < > | * ?`.
+            ' ' | '/' | '\\' | '?' | '#' | '%' | '|' | ':' | '"' | '<' | '>' | '*' => '_',
+            c if c.is_control() => '_',
             c => c,
         })
         .collect()
@@ -34,5 +39,13 @@ mod tests {
         assert_eq!(slug("#3 Something Good 3"), "_3_something_good_3");
         assert_eq!(slug("Fractal Lab Nelson/Citra"), "fractal_lab_nelson_citra");
         assert_eq!(slug("Tæppefald"), "tæppefald");
+        assert_eq!(slug("Brewers At Play | No. 7"), "brewers_at_play___no._7");
+        assert_eq!(
+            slug("The Dropper\nNeomexicanus\n"),
+            "the_dropper_neomexicanus"
+        );
+        assert!(slug("a\"b:c<d>e*f")
+            .chars()
+            .all(|c| c.is_alphanumeric() || c == '_'));
     }
 }
