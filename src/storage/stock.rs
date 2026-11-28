@@ -208,7 +208,7 @@ impl Stock {
             }
         }
 
-        (IArray::from(results), total)
+        (results, total)
     }
 
     pub fn current_stock(&self) -> IArray<Beer> {
