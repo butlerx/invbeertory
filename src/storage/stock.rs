@@ -90,7 +90,9 @@ impl Stock {
             });
 
         let mut res_vec = res.into_iter().collect::<Vec<(IString, i64)>>();
-        res_vec.sort_by_key(|a| std::cmp::Reverse(a.1));
+        // Break count ties by name: HashMap order is random per process, and the
+        // prerendered HTML and the browser must pick the same top 30.
+        res_vec.sort_by(|a, b| b.1.cmp(&a.1).then_with(|| a.0.cmp(&b.0)));
 
         let mut largest: HashMap<IString, i64> = HashMap::new();
         let mut other_sum = 0;
