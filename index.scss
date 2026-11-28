@@ -1,7 +1,7 @@
-@import './styles/main';
-@import './styles/layout';
-@import './styles/colours';
-@import './styles/deck';
-@import './styles/search';
-@import './styles/404';
-@import './styles/table';
+@use './styles/main';
+@use './styles/layout';
+@use './styles/colours';
+@use './styles/deck';
+@use './styles/search';
+@use './styles/404' as not-found;
+@use './styles/table';
