@@ -2,11 +2,12 @@ use super::Beer;
 use crate::components::charts::stacked_bar;
 use csv::ReaderBuilder;
 use implicit_clone::unsync::{IArray, IString};
-use std::{collections::HashMap, convert::Into};
+use std::{collections::HashMap, convert::Into, rc::Rc};
 
 #[derive(Debug, PartialEq, Clone)]
 pub struct Stock {
     pub beers: IArray<Beer>,
+    search_index: Rc<Vec<Vec<String>>>,
 }
 
 struct Dataset {
@@ -25,8 +26,27 @@ const OTHER: &str = "Other";
 impl Stock {
     pub fn load() -> Result<Self, csv::Error> {
         let mut reader = ReaderBuilder::new().from_reader(INVENTORY_STR.as_bytes());
-        let beers: Result<IArray<Beer>, _> = reader.deserialize().collect();
-        Ok(Self { beers: beers? })
+        let beers: IArray<Beer> = reader.deserialize::<Beer>().collect::<Result<_, _>>()?;
+        let search_index = beers
+            .iter()
+            .map(|beer| {
+                [
+                    beer.name.to_string(),
+                    beer.brewery.to_string(),
+                    beer.style.to_string(),
+                    beer.year.to_string(),
+                    beer.abv.to_string(),
+                    beer.collaborators.clone().unwrap_or_default().to_string(),
+                ]
+                .into_iter()
+                .map(|field| field.to_lowercase())
+                .collect()
+            })
+            .collect();
+        Ok(Self {
+            beers,
+            search_index: Rc::new(search_index),
+        })
     }
 
     pub fn find_beer(self, brewery: &str, year: i16, name: &str) -> Option<Beer> {
@@ -170,19 +190,25 @@ impl Stock {
             .collect()
     }
 
-    pub fn search(&self, query: &str) -> IArray<Beer> {
-        self.beers
-            .iter()
-            .filter(|beer| {
-                beer.filter_check("name", query)
-                    || beer.filter_check("brewery", query)
-                    || beer.filter_check("style", query)
-                    || beer.filter_check("year", query)
-                    || beer.filter_check("abv", query)
-                    || beer.filter_check("collaborators", query)
-            })
-            .cloned()
-            .collect()
+    pub fn search(&self, query: &str, limit: usize) -> (Vec<usize>, usize) {
+        let query = query.to_lowercase();
+        if query.is_empty() {
+            return (Vec::new(), 0);
+        }
+
+        let mut results = Vec::new();
+        let mut total = 0;
+
+        for (index, fields) in self.search_index.iter().enumerate() {
+            if fields.iter().any(|field| field.contains(&query)) {
+                total += 1;
+                if results.len() < limit {
+                    results.push(index);
+                }
+            }
+        }
+
+        (IArray::from(results), total)
     }
 
     pub fn current_stock(&self) -> IArray<Beer> {
