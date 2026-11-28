@@ -57,7 +57,9 @@ pub fn search(props: &Props) -> Html {
                     } }
                 </p>
             }
-            <ul class="search-results">
+            <ul
+                class="search-results"
+            >
                 { for beers.iter().filter_map(|index| stock.beers.get(*index).map(|beer| html! {
                     <li>
                         <Link<Route> to={Route::Beer{
