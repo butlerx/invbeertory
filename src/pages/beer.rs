@@ -1,7 +1,7 @@
 use crate::{
     app::Route,
     components::{Deck, Layout},
-    formatting::{brewer, style},
+    formatting::{self, brewer, style},
     storage,
 };
 use implicit_clone::unsync::IString;
@@ -71,7 +71,7 @@ pub fn beer(props: &Props) -> Html {
                                 <section class="beer-section">
                                     <h2>{ "About this beer" }</h2>
                                     <p>
-                                        { format!("{} is a {} from {}.", beer.name, style::format(&beer), brewer::format(&beer)) }
+                                        { format!("{} is {} {} from {}.", beer.name, formatting::article(&style::format(&beer)), style::format(&beer), brewer::format(&beer)) }
                                     </p>
                                     <dl class="beer-profile">
                                         <dt>{ "Brewery" }</dt>

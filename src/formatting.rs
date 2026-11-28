@@ -28,9 +28,33 @@ pub fn slug(text: &str) -> String {
         .collect()
 }
 
+/// "a" or "an" for the word that follows, by its first letter
+/// ("an American IPA", "a Stout"). Good enough for beer styles.
+pub fn article(next: &str) -> &'static str {
+    match next
+        .trim_start()
+        .chars()
+        .next()
+        .map(|c| c.to_ascii_lowercase())
+    {
+        Some('a' | 'e' | 'i' | 'o' | 'u') => "an",
+        _ => "a",
+    }
+}
+
 #[cfg(test)]
 mod tests {
-    use super::slug;
+    use super::{article, slug};
+
+    #[test]
+    fn articles() {
+        assert_eq!(article("American IPA"), "an");
+        assert_eq!(article("IPA"), "an");
+        assert_eq!(article("Imperial Stout"), "an");
+        assert_eq!(article("Stout"), "a");
+        assert_eq!(article("Barrel Aged Porter"), "a");
+        assert_eq!(article(""), "a");
+    }
 
     #[test]
     fn slugs_are_safe_path_segments() {

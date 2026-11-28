@@ -99,8 +99,9 @@ pub fn pages() -> Result<Vec<Page>, String> {
             continue;
         }
         let description = format!(
-            "{} is a {} from {} ({}), {}% ABV.",
+            "{} is {} {} from {} ({}), {}% ABV.",
             beer.name,
+            formatting::article(&style::format(beer)),
             style::format(beer),
             brewer::format(beer),
             beer.year,
