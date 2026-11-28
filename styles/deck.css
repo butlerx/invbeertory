@@ -268,11 +268,14 @@
 .related-beer-link {
   background: var(--main-base-06);
   border-left: 0.2rem solid var(--main-base-0c);
+  /* height: 100% must include the padding, or each card spills into the next row */
+  box-sizing: border-box;
   color: var(--main-base-00);
   display: flex;
   flex-direction: column;
   gap: 0.25rem;
   height: 100%;
+  overflow-wrap: anywhere;
   padding: 0.75rem;
   text-decoration: none;
 }
