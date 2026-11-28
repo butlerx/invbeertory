@@ -18,7 +18,7 @@ pub struct CardProps {
     pub title: Option<IString>,
     #[prop_or_default]
     pub meta: IMap<IString, IString>,
-    pub children: Children,
+    pub children: Html,
 }
 
 #[function_component(Card)]
