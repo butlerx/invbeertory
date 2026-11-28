@@ -53,11 +53,16 @@ fn switch(routes: Route, stock: &storage::Stock) -> Html {
         Route::Stock => html! { <Stock stock={stock.clone()} /> },
         Route::History => html! { <History stock={stock.clone()} /> },
         Route::Graphs => html! { <Graphs stock={stock.clone()} /> },
+        // The router only knows the URL is beer-shaped; a URL that names no
+        // beer gets the same 404 page as any other unknown path.
         Route::Beer {
             brewery,
             year,
             name,
-        } => html! { <Beer stock={stock.clone()} brewery={brewery} year={year} name={name} /> },
+        } => match stock.clone().find_beer(&brewery, year, &name) {
+            Some(beer) => html! { <Beer stock={stock.clone()} beer={beer} /> },
+            None => html! { <NotFound /> },
+        },
         Route::NotFound => html! { <NotFound /> },
     }
 }
