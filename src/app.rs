@@ -1,17 +1,21 @@
 use crate::{
+    formatting,
     pages::{Beer, Graphs, History, Home, NotFound, Stock},
     storage,
 };
 use implicit_clone::unsync::IString;
 use std::cell::RefCell;
 use yew::prelude::*;
-use yew_router::prelude::*;
+use yew_router::{
+    history::{AnyHistory, History as _, MemoryHistory},
+    prelude::*,
+};
 
 thread_local! {
     static INVENTORY: RefCell<Option<Result<storage::Stock, String>>> = const { RefCell::new(None) };
 }
 
-#[derive(Clone, Routable, PartialEq)]
+#[derive(Clone, Debug, Routable, PartialEq)]
 pub enum Route {
     #[at("/")]
     Home,
@@ -32,6 +36,17 @@ pub enum Route {
     NotFound,
 }
 
+impl Route {
+    /// The page for one beer: lowercased, spaces as underscores.
+    pub fn beer(beer: &storage::Beer) -> Self {
+        Self::Beer {
+            brewery: formatting::slug(&beer.brewery).into(),
+            year: beer.year,
+            name: formatting::slug(&beer.name).into(),
+        }
+    }
+}
+
 fn switch(routes: Route, stock: &storage::Stock) -> Html {
     match routes {
         Route::Home => html! { <Home stock={stock.clone()} /> },
@@ -47,8 +62,8 @@ fn switch(routes: Route, stock: &storage::Stock) -> Html {
     }
 }
 
-#[function_component(App)]
-pub fn app() -> Html {
+#[function_component(Pages)]
+fn pages() -> Html {
     let inventory = INVENTORY.with(|inventory| {
         let mut inventory = inventory.borrow_mut();
         inventory
@@ -58,9 +73,7 @@ pub fn app() -> Html {
 
     match inventory {
         Ok(stock) => html! {
-            <BrowserRouter>
-                <Switch<Route> render={Callback::from(move |route| switch(route, &stock))} />
-            </BrowserRouter>
+            <Switch<Route> render={Callback::from(move |route| switch(route, &stock))} />
         },
         Err(error) => html! {
             <main role="alert">
@@ -68,5 +81,33 @@ pub fn app() -> Html {
                 <p>{ format!("The inventory data could not be loaded: {error}") }</p>
             </main>
         },
+    }
+}
+
+/// The site in the browser, routed by the address bar.
+#[function_component(App)]
+pub fn app() -> Html {
+    html! {
+        <BrowserRouter>
+            <Pages />
+        </BrowserRouter>
+    }
+}
+
+#[derive(Properties, PartialEq, Eq)]
+pub struct ServerAppProps {
+    /// URL path to render, as produced by `Route::to_path`.
+    pub path: AttrValue,
+}
+
+/// The site rendered for one path, for prerendering at build time.
+#[function_component(ServerApp)]
+pub fn server_app(props: &ServerAppProps) -> Html {
+    let history = AnyHistory::from(MemoryHistory::new());
+    history.push(props.path.as_str());
+    html! {
+        <Router history={history}>
+            <Pages />
+        </Router>
     }
 }

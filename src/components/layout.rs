@@ -1,11 +1,9 @@
-use crate::{components::header::Header, formatting};
+use crate::{components::header::Header, site};
 use chrono::Datelike;
 use implicit_clone::unsync::IString;
 use web_sys::window;
-use yew::{classes, function_component, html, Children, Html, Properties};
+use yew::{classes, function_component, html, use_effect_with, Children, Html, Properties};
 
-const TITLE: &str = env!("CARGO_PKG_NAME");
-const DESCRIPTION: &str = env!("CARGO_PKG_DESCRIPTION");
 const AUTHORS: &str = env!("CARGO_PKG_AUTHORS");
 
 fn get_month(month_index: u32) -> &'static str {
@@ -26,45 +24,21 @@ fn get_month(month_index: u32) -> &'static str {
     }
 }
 
-fn update_title(title: Option<&IString>) {
-    if let Some(window) = window() {
-        if let Some(document) = window.document() {
-            let site_title = formatting::capitalise(TITLE);
-            let title = if let Some(title) = title {
-                IString::from(format!("{title} | {site_title}"))
-            } else {
-                site_title
-            };
-            document.set_title(&title);
-        }
-    }
-}
-
-fn set_meta_tags(title: Option<&IString>) {
-    let window = window().expect("no global `window` exists");
-    let document = window.document().expect("should have a document on window");
-    let head = document.head().expect("should have a head in document");
-
-    let site_title = formatting::capitalise(TITLE);
-    let title = match title {
-        Some(t) => t,
-        None => &site_title,
+/// Keeps the tab title and social titles in step with client-side
+/// navigation. The prerendered `<head>` already has them for the first load.
+fn update_head(title: Option<&IString>) {
+    let Some(document) = window().and_then(|window| window.document()) else {
+        return;
     };
-
-    let meta_tags = [
-        ("name", "description", DESCRIPTION),
-        ("property", "og:title", title),
-        ("property", "og:description", DESCRIPTION),
-        ("name", "twitter:creator", AUTHORS),
-        ("name", "twitter:title", title),
-        ("name", "twitter:description", DESCRIPTION),
-    ];
-
-    for (attr, name, content) in meta_tags {
-        let meta_element = document.create_element("meta").unwrap();
-        meta_element.set_attribute(attr, name).unwrap();
-        meta_element.set_attribute("content", content).unwrap();
-        head.append_child(&meta_element).unwrap();
+    let title = site::document_title(title.map(IString::as_str));
+    document.set_title(&title);
+    for selector in [
+        "meta[property=\"og:title\"]",
+        "meta[name=\"twitter:title\"]",
+    ] {
+        if let Ok(Some(meta)) = document.query_selector(selector) {
+            let _ = meta.set_attribute("content", &title);
+        }
     }
 }
 
@@ -79,8 +53,7 @@ pub struct Props {
 pub fn layout(props: &Props) -> Html {
     let current_date = chrono::Utc::now();
     let Props { title, children } = props;
-    update_title(title.as_ref());
-    set_meta_tags(title.as_ref());
+    use_effect_with(title.clone(), |title| update_head(title.as_ref()));
     html! {
         <>
             <Header />

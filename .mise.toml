@@ -23,8 +23,11 @@ run         = "trunk serve"
 alias       = "d"
 
 [tasks.build]
-description = "Build for production"
-run         = "trunk build --release"
+description = "Build for production and prerender every page into dist/"
+run         = [
+  "trunk build --release",
+  "cargo run --release --features ssr --bin prerender -- dist",
+]
 alias       = "b"
 sources     = [
   "Cargo.lock",

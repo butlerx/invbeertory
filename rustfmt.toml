@@ -1,0 +1,2 @@
+# yew-fmt formats files one by one; without this it assumes Rust 2015.
+edition = "2021"

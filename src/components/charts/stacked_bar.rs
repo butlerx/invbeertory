@@ -92,8 +92,12 @@ impl Component for StackedBar {
             },
         };
 
-        let svg_element = self.svg_ref.cast::<Element>().unwrap();
-        let conf = serde_wasm_bindgen::to_value(&chart_options).unwrap();
+        let svg_element = self
+            .svg_ref
+            .cast::<Element>()
+            .expect("rendered() runs after view() attached the <svg>");
+        let conf = serde_wasm_bindgen::to_value(&chart_options)
+            .expect("chart options are plain strings, numbers and arrays");
         bindings::xkcd_stacked_bar(&svg_element, &conf);
     }
 }

@@ -59,11 +59,7 @@ pub fn search(props: &Props) -> Html {
             >
                 { for beers.iter().filter_map(|index| stock.beers.get(*index).map(|beer| html! {
                     <li class="search-result">
-                        <Link<Route> to={Route::Beer{
-                            brewery: beer.brewery.to_lowercase().replace(' ', "_").into(),
-                            year: beer.year,
-                            name: beer.name.to_lowercase().replace(' ', "_").into(),
-                        }} classes={classes!("search-result-link")}>
+                        <Link<Route> to={Route::beer(beer)} classes={classes!("search-result-link")}>
                             <span class="search-result-name">{ beer.name.to_string() }</span>
                             <span class="search-result-brewery">{ format!("{} - {}", beer.brewery, beer.year) }</span>
                             <span class="search-result-facts">

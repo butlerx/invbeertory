@@ -44,8 +44,14 @@ it.
 ### Release
 
 ```bash
-trunk build --release
+mise run build
 ```
+
+This runs `trunk build --release`, then the `prerender` binary renders every
+page to static HTML in `dist/` (one file per beer, plus `sitemap.xml`,
+`robots.txt` and `404.html`), so crawlers and link previews see real content.
+The app hydrates that HTML in the browser. `mise run preview` serves `dist/`
+the way Cloudflare Pages does.
 
 ### Data
 

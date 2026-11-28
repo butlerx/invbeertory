@@ -39,13 +39,28 @@ fn main() -> Result<()> {
         "SHEET_NAME",
         "GOOGLE_SERVICE_ACCOUNT_KEY",
         "GOOGLE_ACCESS_TOKEN",
+        "INVENTORY_FILE",
     ] {
         println!("cargo::rerun-if-env-changed={var}");
     }
     println!("cargo::rerun-if-changed={FIXTURE}");
 
-    let csv = if let Some(id) = var("SPREADSHEET_ID") {
-        fetch_sheet(&id)?
+    // INVENTORY_FILE pins one fetch across several builds (the wasm app and
+    // the native prerenderer must embed the same data, or hydration breaks):
+    // the first build writes it, later builds read it.
+    let cache = var("INVENTORY_FILE").map(PathBuf::from);
+    if let Some(cache) = &cache {
+        println!("cargo::rerun-if-changed={}", cache.display());
+    }
+
+    let csv = if let Some(cached) = cache.as_ref().filter(|cache| cache.exists()) {
+        fs::read_to_string(cached)?
+    } else if let Some(id) = var("SPREADSHEET_ID") {
+        let csv = fetch_sheet(&id)?;
+        if let Some(cache) = &cache {
+            fs::write(cache, &csv)?;
+        }
+        csv
     } else {
         println!("cargo::warning=SPREADSHEET_ID not set, building with the sample inventory in {FIXTURE}");
         fs::read_to_string(FIXTURE)?

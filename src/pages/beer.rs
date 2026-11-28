@@ -24,10 +24,15 @@ pub fn beer(props: &Props) -> Html {
         year,
         name,
     } = props;
+    let found = stock.clone().find_beer(brewery, *year, name);
+    // The route holds the URL slug ("pale_ale"); title the tab with the real name.
+    let title = found
+        .as_ref()
+        .map_or_else(|| "Beer not found".into(), |beer| beer.name.clone());
     html! {
-        <Layout title={name.clone()}>
+        <Layout title={title}>
             <Deck>
-                { match stock.clone().find_beer(brewery, *year, name) {
+                { match found {
                     Some(beer) => {
                         let similar = stock.beers.iter()
                             .filter(|other| {
@@ -95,11 +100,7 @@ pub fn beer(props: &Props) -> Html {
                                         <ul class="related-beers">
                                             { for similar.iter().map(|other| html! {
                                                 <li>
-                                                    <Link<Route> to={Route::Beer {
-                                                        brewery: other.brewery.to_lowercase().replace(' ', "_").into(),
-                                                        year: other.year,
-                                                        name: other.name.to_lowercase().replace(' ', "_").into(),
-                                                    }} classes={classes!("related-beer-link")}>
+                                                    <Link<Route> to={Route::beer(other)} classes={classes!("related-beer-link")}>
                                                         <strong>{ other.name.to_string() }</strong>
                                                         <span>{ format!("{} - {}", other.brewery, other.year) }</span>
                                                     </Link<Route>>

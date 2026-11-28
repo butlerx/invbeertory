@@ -1,5 +1,5 @@
 use super::Beer;
-use crate::components::charts::stacked_bar;
+use crate::{components::charts::stacked_bar, formatting::slug};
 use csv::ReaderBuilder;
 use implicit_clone::unsync::{IArray, IString};
 use std::{collections::HashMap, convert::Into, rc::Rc};
@@ -62,9 +62,7 @@ impl Stock {
         self.beers
             .iter()
             .find(|beer| {
-                beer.brewery.to_lowercase().replace(' ', "_") == brewery
-                    && beer.year == year
-                    && beer.name.to_lowercase().replace(' ', "_") == name
+                slug(&beer.brewery) == brewery && beer.year == year && slug(&beer.name) == name
             })
             .cloned()
     }
@@ -237,7 +235,7 @@ mod tests {
 
     #[test]
     fn brewery_by_style_is_capped() {
-        let stock = Stock::load().unwrap();
+        let stock = Stock::load().expect("embedded inventory parses");
         let data = stock.brewery_by_style();
         assert!(data.labels.len() <= TOP_BREWERIES + 1);
         assert!(data.datasets.len() <= TOP_STYLES + 1);
@@ -248,7 +246,7 @@ mod tests {
 
     #[test]
     fn brewery_by_style_keeps_every_purchase() {
-        let stock = Stock::load().unwrap();
+        let stock = Stock::load().expect("embedded inventory parses");
         let total: i64 = stock.beers.iter().map(|b| b.purchased).sum();
         let charted: i64 = stock
             .brewery_by_style()

@@ -139,15 +139,7 @@ pub fn data_grid(props: &Props) -> Html {
         html! {
             <div class={classes!("grid-row")}>
                 <div class={classes!("grid-cell")}>
-                    <Link<Route>
-                        to={Route::Beer{
-                        brewery: beer.brewery.to_lowercase().replace(' ', "_").into(),
-                        year: beer.year,
-                        name: beer.name.to_lowercase().replace(' ', "_").into(),
-                    }}
-                    >
-                        { beer.name.to_string() }
-                    </Link<Route>>
+                    <Link<Route> to={Route::beer(beer)}>{ beer.name.to_string() }</Link<Route>>
                 </div>
                 <div class={classes!("grid-cell", "left")}>
                     { formatting::brewer::format(beer).to_string() }

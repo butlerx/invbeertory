@@ -89,3 +89,6 @@ dist/
 *.pdb
 
 # End of https://www.toptal.com/developers/gitignore/api/rust
+
+# wrangler pages dev state
+.wrangler/

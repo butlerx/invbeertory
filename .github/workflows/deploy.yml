@@ -54,6 +54,8 @@ jobs:
         env:
           SPREADSHEET_ID: ${{ vars.SPREADSHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+          # Fetched once here, reused by the wasm and prerender builds below.
+          INVENTORY_FILE: ${{ runner.temp }}/inventory.csv
         run: cargo test --locked -- 'storage::'
 
       - name: Install trunk
@@ -63,7 +65,15 @@ jobs:
         env:
           SPREADSHEET_ID: ${{ vars.SPREADSHEET_ID }}
           GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
+          INVENTORY_FILE: ${{ runner.temp }}/inventory.csv
         run: trunk build --release
+
+      # Render every page to static HTML (plus sitemap.xml, robots.txt and
+      # 404.html) for crawlers and link previews; the app hydrates it.
+      - name: Prerender pages
+        env:
+          INVENTORY_FILE: ${{ runner.temp }}/inventory.csv
+        run: cargo run --release --locked --features ssr --bin prerender -- dist
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

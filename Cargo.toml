@@ -19,6 +19,21 @@ keywords    = [
 ]
 categories  = ["beer", "display", "inventory", "simple", "wasm", "web"]
 
+[features]
+# Browser build: adopt prerendered HTML instead of rendering from scratch.
+hydration = ["yew/hydration"]
+# Native build of the `prerender` binary.
+ssr       = ["dep:tokio", "yew/ssr"]
+
+[[bin]]
+name = "invbeertory"
+path = "src/main.rs"
+
+[[bin]]
+name              = "prerender"
+path              = "src/bin/prerender.rs"
+required-features = ["ssr"]
+
 [dependencies]
 chrono               = "0.4"
 csv                  = "1.1"
@@ -30,7 +45,7 @@ serde_repr           = "0.1"
 serde-wasm-bindgen   = "0.6"
 wasm-bindgen         = "0.2"
 wasm-bindgen-futures = "0.4"
-web-sys              = { version = "0.3", features = ["HtmlDivElement", "SvgsvgElement"] }
+web-sys              = { version = "0.3", features = ["Document", "Element", "HtmlDivElement", "Location", "SvgsvgElement", "Window"] }
 yew                  = { version = "0.23", features = ["csr"] }
 yew-router           = "0.20"
 
@@ -42,9 +57,21 @@ serde      = { version = "1", features = ["derive"] }
 serde_json = "1"
 ureq       = { version = "3", default-features = false, features = ["json", "rustls"] }
 
+[target.'cfg(not(target_arch = "wasm32"))'.dependencies]
+tokio = { version = "1", features = ["rt"], optional = true }
+
 [lints.clippy]
-all      = { level = "warn", priority = -1 }
-pedantic = { level = "warn", priority = -1 }
+all             = { level = "warn", priority = -1 }
+# Matters of taste: how tests check emptiness, how things are named, and match arms kept apart
+# because each is its own case in the spec.
+assert_is_empty = "allow"
+
+# `module.rs` + `module/`, never `mod.rs`.
+mod_module_files = "warn"
+pedantic         = { level = "warn", priority = -1 }
+perf             = { level = "deny", priority = -1 }
+# `.expect("why it cannot fail")` documents the invariant; a bare `.unwrap()` does not.
+unwrap_used      = "warn"
 
 [lints.rust]
 unsafe_code = "deny"
