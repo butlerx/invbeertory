@@ -47,6 +47,29 @@ it.
 trunk build --release
 ```
 
+### Data
+
+The inventory lives in a Google Sheet. `build.rs` pulls it at compile time and
+embeds it in the site. The deploy workflow runs nightly (and on every push), so
+the site picks up sheet changes overnight.
+
+To build with the real sheet locally:
+
+```bash
+export SPREADSHEET_ID="<id from https://docs.google.com/spreadsheets/d/<id>/edit>"
+export GOOGLE_SERVICE_ACCOUNT_KEY="$(cat service-account.json)"
+trunk serve
+```
+
+Without these the build uses the 20-beer sample in
+`fixtures/inventory.sample.csv` and prints a warning. `SHEET_NAME` picks a tab
+other than the first.
+
+The service account needs the Sheets API enabled in its Google Cloud project and
+viewer access to the sheet. CI reads `GOOGLE_SERVICE_ACCOUNT_KEY` from repo
+secrets and `SPREADSHEET_ID` from repo variables. Column headers can be
+`snake_case`, `camelCase` or `Title Case`.
+
 ## Author
 
 👤 **Cian Butler <butlerx@notthe.cloud>**

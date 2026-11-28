@@ -1,0 +1,21 @@
+name,brewery,year,abv,style,size,stock,purchased,drunk,ibu,collaborators,barrel_aged,barrel_type,brewed_with
+The Dissident,Deschutes,2017,10.5,Ale,650,1,1,false,,,true,Oak,cherries
+XXIII Anniversary Ale,Firestone Walker,2019,11.5,Ale,355,1,1,false,,,true,oak,
+Harmonic Convergence,Galway Bay,2019,10.5,Barley Wine,500,2,3,true,0,Boundary,true,Sherry/Vermouth,
+Two Hundred Fathoms,Galway Bay,2017,10,Imperial Stout,500,1,1,true,,,true,Whiskey,
+They're Playing Our Song #269,Beerbliotek,2019,7.5,New England IPA,330,0,1,true,,Finback,false,,
+DOT 12,Dot Brew,2019,9,Imperial Rye,330,0,1,true,,12 acres,true,,
+Harmonic Convergence,Galway Bay,2018,12,Barley Wine,500,1,2,false,0,Boundary,true,,
+Pale Ale,12 Acres Brewing Company,2020,4.6,Pale Ale,500,0,1,true,34,,false,,
+Union And Hyde,Alefarm Brewing,2020,6.2,American IPA,440,0,1,true,6,,false,,
+Fà Balà L'Oeucc,Birrificio Lambrate,2020,5.8,American IPA,330,0,1,true,80,,false,,
+The Devil In I (Raspberry Small Batch),Brewtal Truth,2020,11,Imperial Stout,330,0,1,true,,,false,,Raspberry
+L'Brett d'Apricot,Crooked Stave Artisan Beer Project,2017,5.7,Lambic,750,0,1,true,,,true,Oak,Apricots
+Commander Reserve,Dead Frog,2015,10.5,Imperial Stout,650,1,1,false,,,true,,
+Helldorado,Firestone Walker,2016,11.8,Blonde Barley Wine Ale,650,1,1,false,,,false,,
+Stickee Monkee,Firestone Walker,2016,11.6,Central Coast Quad,650,1,1,false,,,true,,
+CBS,Founders,2018,11.6,Imperial Stout,355,1,1,true,,,true,,
+Winter Is Coming,12 Acres Brewing Company,2020,5.2,Oatmeal Porter,440,0,1,true,,,false,,
+Entomb II,Beavertown,2018,4.3,Gose,375,0,1,true,,,true,Terracota Amphorae,
+Onna-Bugeisha,Beavertown,2019,7.1,Sake Inspired Dry Lager,375,0,1,true,,,true,,
+I'm So Aware This Is Happening #262,Beerbliotek,2019,7.9,Imperial IPA,330,0,1,true,,,false,,

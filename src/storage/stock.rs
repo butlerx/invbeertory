@@ -15,7 +15,8 @@ struct Dataset {
     pub label: String,
 }
 
-static INVENTORY_STR: &str = include_str!("../../inventory.csv");
+/// Written by build.rs, from the Google Sheet or the sample fixture.
+static INVENTORY_STR: &str = include_str!(concat!(env!("OUT_DIR"), "/inventory.csv"));
 
 /// Bars shown in the "Brewery by Style" chart before grouping into "Other".
 const TOP_BREWERIES: usize = 12;
