@@ -137,3 +137,302 @@
     padding-top: 2rem;
   }
 }
+
+.graphs-grid {
+  align-items: start;
+  display: grid;
+  gap: 1.25rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 26rem), 1fr));
+}
+
+.graphs-grid > .single {
+  display: flex;
+  flex-direction: column;
+  margin-bottom: 0;
+  min-width: 0;
+  width: 100%;
+}
+
+.graphs-grid > .single > .body {
+  box-sizing: border-box;
+  container: chart-card / inline-size;
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-width: 0;
+  width: 100%;
+}
+
+.beer-profile {
+  display: grid;
+  gap: 0.5rem 1.5rem;
+  grid-template-columns: max-content minmax(0, 1fr);
+  margin: 0;
+}
+
+.beer-profile dt {
+  color: var(--main-base-0c);
+  font-weight: bold;
+}
+
+.beer-profile dd {
+  margin: 0;
+}
+
+@media (max-width: 32em) {
+  .beer-profile {
+    gap: 0.25rem 0.75rem;
+    grid-template-columns: 1fr;
+  }
+
+  .beer-profile dd {
+    margin-bottom: 0.75rem;
+  }
+}
+
+.beer-page {
+  margin: 0 auto 4rem;
+  max-width: 48rem;
+}
+
+.beer-heading {
+  background: var(--main-base-01);
+  border-bottom: 0.25rem solid var(--main-base-0c);
+  margin: 0 0 1.25rem;
+  padding: 1.5rem;
+}
+
+.beer-heading h1 {
+  color: var(--main-base-0a);
+  margin: 0;
+}
+
+.beer-eyebrow,
+.beer-subtitle {
+  color: var(--main-base-05);
+  margin: 0;
+}
+
+.beer-stats {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(8rem, 1fr));
+  margin-bottom: 1.25rem;
+}
+
+.beer-stat {
+  background: var(--main-base-01);
+  border-radius: 0.25rem;
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  padding: 1rem;
+}
+
+.beer-stat span {
+  color: var(--main-base-04);
+  font-size: 0.85rem;
+}
+
+.beer-stat strong {
+  color: var(--main-base-0b);
+  font-size: 1.1rem;
+}
+
+.beer-section {
+  background: var(--main-base-07);
+  border-radius: 0.25rem;
+  color: var(--main-base-00);
+  margin-bottom: 1.25rem;
+  padding: 1.5rem;
+}
+
+.beer-section h2 {
+  color: var(--main-base-0d);
+  margin-top: 0;
+}
+
+.beer-profile {
+  grid-template-columns: minmax(7rem, max-content) minmax(0, 1fr);
+}
+
+.related-beers {
+  display: grid;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(12rem, 1fr));
+  list-style: none;
+  margin: 0;
+  padding: 0;
+}
+
+.related-beer-link {
+  background: var(--main-base-06);
+  border-left: 0.2rem solid var(--main-base-0c);
+  color: var(--main-base-00);
+  display: flex;
+  flex-direction: column;
+  gap: 0.25rem;
+  height: 100%;
+  padding: 0.75rem;
+  text-decoration: none;
+}
+
+.related-beer-link:hover,
+.related-beer-link:focus-visible {
+  outline: 2px solid var(--main-base-0d);
+  outline-offset: 2px;
+}
+
+.related-beer-link span {
+  font-size: 0.85rem;
+}
+
+.chart-container,
+.chart-svg {
+  min-width: 0;
+  width: 100%;
+}
+
+.graphs-grid .chart-container {
+  display: flex;
+  flex: 1;
+  flex-direction: column;
+  min-height: 0;
+}
+
+.chart-svg {
+  overflow: hidden;
+}
+
+.graphs-grid .chart-svg {
+  flex: 0 0 auto;
+}
+
+.chart-svg svg {
+  display: block;
+  height: auto;
+  max-width: 100%;
+  width: 100%;
+}
+
+/* chart.xkcd's tooltip is the hidden nested svg; undo the chart's zoom. */
+.chart-svg svg svg[style*="visibility"] > * {
+  transform: scale(var(--tooltip-scale, 1));
+}
+
+/* Let the tooltip spill past a cropped chart instead of being clipped. */
+.chart-pie .chart-svg,
+.chart-pie .chart-svg svg,
+.chart-svg svg svg[style*="visibility"] {
+  overflow: visible;
+}
+
+.chart-pie .chart-svg {
+  position: relative;
+  z-index: 1;
+}
+
+.chart-legend {
+  display: grid;
+  font-family: xkcd, "Comic Sans MS", "Comic Sans", cursive;
+  gap: 0.4rem 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 8rem), 1fr));
+  list-style: none;
+  margin: 0.5rem 0 0;
+  max-height: none;
+  overflow: auto;
+  padding: 0.25rem;
+}
+
+.chart-legend li {
+  align-items: flex-start;
+  display: flex;
+  gap: 0.45rem;
+  line-height: 1.25;
+  min-width: 0;
+}
+
+.chart-legend li > span:last-child {
+  min-width: 0;
+  overflow-wrap: anywhere;
+}
+
+.chart-legend-swatch {
+  border: 1px solid var(--main-base-03);
+  border-radius: 50%;
+  flex: 0 0 0.75rem;
+  height: 0.75rem;
+  margin-top: 0.3rem;
+}
+
+.graphs-grid .chart-pie {
+  align-items: center;
+  display: grid;
+  gap: 1rem;
+  grid-template-columns: minmax(0, 3fr) minmax(9rem, 2fr);
+}
+
+.chart-pie .chart-title {
+  color: inherit;
+  font-family: xkcd, "Comic Sans MS", "Comic Sans", cursive;
+  font-size: 1.25rem;
+  font-weight: normal;
+  grid-column: 1 / -1;
+  margin: 0;
+  text-align: center;
+}
+
+.chart-pie .chart-svg svg {
+  margin: 0 auto;
+  max-width: 22rem;
+}
+
+/* The key never makes the card taller than the pie: it scrolls instead.
+   height: 0 removes it from the row's sizing; min-height fills the row. */
+.chart-pie .chart-legend {
+  align-self: stretch;
+  grid-template-columns: minmax(0, 1fr);
+  height: 0;
+  margin: 0;
+  min-height: 100%;
+}
+
+/* Narrow cards: key goes under the pie, still capped and scrollable. */
+@container chart-card (max-width: 28rem) {
+  .graphs-grid .chart-pie {
+    grid-template-columns: minmax(0, 1fr);
+  }
+
+  .chart-pie .chart-legend {
+    height: auto;
+    max-height: 16rem;
+    min-height: 0;
+  }
+}
+
+.chart-bar .chart-svg,
+.chart-stacked-bar .chart-svg {
+  overflow: visible;
+}
+
+.chart-bar .chart-svg svg,
+.chart-stacked-bar .chart-svg svg {
+  overflow: visible;
+}
+
+/* x axis only: d3 positions it with translate(0, height); the y axis has no transform */
+.chart-bar .chart-svg svg g[transform^="translate(0,"] > .tick text,
+.chart-stacked-bar .chart-svg svg g[transform^="translate(0,"] > .tick text {
+  font-size: 11px;
+  text-anchor: end;
+  transform: rotate(-50deg);
+  transform-box: fill-box;
+  transform-origin: top right;
+}
+
+@media (max-width: 32em) {
+  .beer-heading,
+  .beer-section {
+    padding: 1rem;
+  }
+}

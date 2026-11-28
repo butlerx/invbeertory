@@ -35,6 +35,8 @@ pub struct Options {
     pub y_tick_count: Option<i32>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub legend_position: Option<PositionType>,
+    #[serde(skip_serializing_if = "Option::is_none")]
+    pub show_legend: Option<bool>,
     pub data_colors: IArray<IString>,
     #[serde(skip_serializing_if = "Option::is_none")]
     pub inner_radius: Option<f64>,

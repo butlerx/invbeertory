@@ -49,8 +49,10 @@ impl Component for Bar {
 
     fn view(&self, _ctx: &Context<Self>) -> Html {
         html! {
-            <div style="width: 100%; height: auto">
-                <svg ref={self.svg_ref.clone()} />
+            <div class="chart-container chart-bar">
+                <div class="chart-svg">
+                    <svg ref={self.svg_ref.clone()} />
+                </div>
             </div>
         }
     }
@@ -77,6 +79,7 @@ impl Component for Bar {
                 background_color: colours::default_background(),
                 y_tick_count: Some(5),
                 legend_position: None,
+                show_legend: None,
                 inner_radius: None,
                 data_colors: colours::generate_unique_colors(255),
             },

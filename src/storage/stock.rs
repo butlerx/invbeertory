@@ -37,6 +37,14 @@ impl Stock {
                     beer.year.to_string(),
                     beer.abv.to_string(),
                     beer.collaborators.clone().unwrap_or_default().to_string(),
+                    beer.ibu.map_or_default(|ibu| ibu.to_string()),
+                    beer.barrel_type.clone().unwrap_or_default().to_string(),
+                    beer.brewed_with.clone().unwrap_or_default().to_string(),
+                    if beer.barrel_aged {
+                        "barrel aged".to_string()
+                    } else {
+                        String::new()
+                    },
                 ]
                 .into_iter()
                 .map(|field| field.to_lowercase())

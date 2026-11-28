@@ -21,6 +21,15 @@ struct Dataset {
 }
 impl ImplicitClone for Dataset {}
 
+fn ordered_entries(data: &HashMap<IString, i64>) -> Vec<(IString, i64)> {
+    let mut entries: Vec<_> = data
+        .iter()
+        .map(|(label, value)| (label.clone(), *value))
+        .collect();
+    entries.sort_by(|a, b| a.0.cmp(&b.0));
+    entries
+}
+
 #[derive(Properties, PartialEq)]
 pub struct Props {
     pub data: HashMap<IString, i64>,
@@ -42,30 +51,54 @@ impl Component for Pie {
         }
     }
 
-    fn view(&self, _ctx: &Context<Self>) -> Html {
+    fn view(&self, ctx: &Context<Self>) -> Html {
+        let entries = ordered_entries(&ctx.props().data);
+        let colours = colours::generate_unique_colors(entries.len());
         html! {
-            <div style="width: 100%; height: auto">
-                <svg ref={self.svg_ref.clone()} />
+            <div class="chart-container chart-pie">
+                { for ctx.props().title.as_ref().map(|title| html! {
+                    <h3 class="chart-title">{ title }</h3>
+                }) }
+                <div class="chart-svg">
+                    <svg ref={self.svg_ref.clone()} />
+                </div>
+                <ul class="chart-legend" aria-label="Chart legend">
+                    { for entries.iter().enumerate().map(|(index, (label, value))| html! {
+                        <li>
+                            <span
+                                class="chart-legend-swatch"
+                                style={format!("background-color: {}", colours.get(index).map_or_default(ToString::to_string))}
+                                aria-hidden="true"
+                            />
+                            <span>{ format!("{label} ({value})") }</span>
+                        </li>
+                    }) }
+                </ul>
             </div>
         }
     }
 
     fn rendered(&mut self, ctx: &Context<Self>, _first_render: bool) {
-        let Props { title, data } = &ctx.props();
+        let Props { data, .. } = &ctx.props();
         let chart_options = bindings::ChartOptions {
-            title: title.clone(),
+            // Drawn as HTML in `view` so cropping the svg can't clip it.
+            title: None,
             x_label: None,
             y_label: None,
-            data: Data {
-                labels: data.keys().cloned().collect(),
-                datasets: vec![Dataset {
-                    data: data.values().copied().collect(),
-                }]
-                .into(),
+            data: {
+                let entries = ordered_entries(data);
+                Data {
+                    labels: entries.iter().map(|(label, _)| label.clone()).collect(),
+                    datasets: vec![Dataset {
+                        data: entries.iter().map(|(_, value)| *value).collect(),
+                    }]
+                    .into(),
+                }
             },
             options: bindings::Options {
                 background_color: colours::default_background(),
-                legend_position: Some(bindings::PositionType::UpRight),
+                legend_position: None,
+                show_legend: Some(false),
                 y_tick_count: None,
                 inner_radius: Some(0.4),
                 data_colors: colours::generate_unique_colors(255),

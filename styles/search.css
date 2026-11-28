@@ -8,12 +8,78 @@
 }
 
 .search-box {
-  border: None;
+  border: 0;
   border-radius: 2rem;
+  box-sizing: border-box;
+  display: block;
   font-size: 1.5rem;
   height: 3rem;
-  margin-top: 0.5rem;
-  padding-left: 1.5rem;
+  margin: 0.5rem 0 1rem;
+  max-width: 100%;
+  padding: 0 1.5rem;
   transition: background 0.55s ease;
   width: 100%;
+}
+
+.search-box:focus-visible {
+  outline: 2px solid var(--main-base-0c);
+  outline-offset: 2px;
+}
+
+.search-results {
+  align-items: start;
+  display: grid;
+  grid-auto-rows: min-content;
+  gap: 0.75rem;
+  grid-template-columns: repeat(auto-fit, minmax(min(100%, 18rem), 1fr));
+  font-size: 1rem;
+  list-style: none;
+  padding: 0;
+}
+
+.search-result {
+  min-width: 0;
+}
+
+.search-result-link {
+  background: var(--main-base-01);
+  border-left: 0.25rem solid var(--main-base-0c);
+  border-radius: 0.25rem;
+  color: var(--main-base-07);
+  display: flex;
+  flex-direction: column;
+  gap: 0.5rem;
+  padding: 1rem;
+  text-decoration: none;
+}
+
+.search-result-link:hover,
+.search-result-link:focus-visible {
+  background: var(--main-base-02);
+  outline: 2px solid var(--main-base-0c);
+  outline-offset: 2px;
+}
+
+.search-result-name {
+  color: var(--main-base-0a);
+  font-size: 1.2rem;
+  font-weight: bold;
+}
+
+.search-result-brewery {
+  color: var(--main-base-05);
+}
+
+.search-result-facts {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.4rem;
+}
+
+.search-result-facts span {
+  background: var(--main-base-03);
+  border-radius: 1rem;
+  color: var(--main-base-07);
+  font-size: 0.8rem;
+  padding: 0.1rem 0.6rem;
 }

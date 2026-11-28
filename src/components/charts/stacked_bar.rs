@@ -46,10 +46,26 @@ impl Component for StackedBar {
         }
     }
 
-    fn view(&self, _ctx: &Context<Self>) -> Html {
+    fn view(&self, ctx: &Context<Self>) -> Html {
+        let data = &ctx.props().data;
+        let colours = colours::generate_unique_colors(data.datasets.len());
         html! {
-            <div style="width: 100%; height: auto">
-                <svg ref={self.svg_ref.clone()} />
+            <div class="chart-container chart-stacked-bar">
+                <div class="chart-svg">
+                    <svg ref={self.svg_ref.clone()} />
+                </div>
+                <ul class="chart-legend" aria-label="Chart legend">
+                    { for data.datasets.iter().enumerate().map(|(index, dataset)| html! {
+                        <li>
+                            <span
+                                class="chart-legend-swatch"
+                                style={format!("background-color: {}", colours.get(index).map_or_default(ToString::to_string))}
+                                aria-hidden="true"
+                            />
+                            <span>{ dataset.label.to_string() }</span>
+                        </li>
+                    }) }
+                </ul>
             </div>
         }
     }
@@ -69,6 +85,7 @@ impl Component for StackedBar {
             options: bindings::Options {
                 background_color: colours::default_background(),
                 legend_position: None,
+                show_legend: Some(false),
                 y_tick_count: Some(10),
                 inner_radius: None,
                 data_colors: colours::generate_unique_colors(255),
