@@ -52,7 +52,9 @@ jobs:
       # it here rather than ship a site that fails to load.
       - name: Validate inventory
         env:
-          SPREADSHEET_ID: ${{ vars.SPREADSHEET_ID }}
+          # Dependabot and fork PRs can read vars but not secrets; drop the
+          # sheet ID there so build.rs falls back to the sample fixture.
+          SPREADSHEET_ID: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY != '' && vars.SPREADSHEET_ID || '' }}
           GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
           # Fetched once here, reused by the wasm and prerender builds below.
           INVENTORY_FILE: ${{ runner.temp }}/inventory.csv
@@ -63,7 +65,7 @@ jobs:
 
       - name: Build Yew project
         env:
-          SPREADSHEET_ID: ${{ vars.SPREADSHEET_ID }}
+          SPREADSHEET_ID: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY != '' && vars.SPREADSHEET_ID || '' }}
           GOOGLE_SERVICE_ACCOUNT_KEY: ${{ secrets.GOOGLE_SERVICE_ACCOUNT_KEY }}
           INVENTORY_FILE: ${{ runner.temp }}/inventory.csv
         run: trunk build --release
